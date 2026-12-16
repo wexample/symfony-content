@@ -1,6 +1,6 @@
 # symfony_content
 
-Version: 4.0.16
+Version: 4.0.17
 
 Content management helpers for Symfony
 
