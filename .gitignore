@@ -47,3 +47,4 @@ coverage/
 coverage-*.json
 coverage*.lcov
 /node_modules
+.phpunit.result.cache
