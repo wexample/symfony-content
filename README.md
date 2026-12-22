@@ -1,8 +1,8 @@
 # symfony_content
 
-Version: 4.0.17
+Version: 5.0.0
 
-Content management helpers for Symfony
+What every written content shares, whatever it is: when it is published — a draft, scheduled, out —, and how its code blocks and diagrams are drawn
 
 ## Table of Contents
 
