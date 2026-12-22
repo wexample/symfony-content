@@ -13,5 +13,8 @@ services:
     autoconfigure: true
     public: true
   Wexample\SymfonyContent\Tests\Fixtures\App\Repository\PostRepository: ~
+  Wexample\SymfonyContent\Tests\Fixtures\App\Repository\PageRepository: ~
+  test.slug_service:
+    alias: Wexample\SymfonyContent\Service\SlugService
   test.publication_access:
     alias: Wexample\SymfonyContent\Service\PublicationAccessService
