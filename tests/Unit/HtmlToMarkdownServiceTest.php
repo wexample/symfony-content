@@ -60,6 +60,7 @@ class HtmlToMarkdownServiceTest extends TestCase
     public function testTheSpacesOfALinkStayOutsideIt(): void
     {
         $this->assertSame('par [un espace](https://example.com) avec', $this->convert('<p>par<a href="https://example.com"> un espace </a>avec</p>'));
+        $this->assertSame("par\u{A0}[un espace](https://example.com)", $this->convert('<p>par<a href="https://example.com">&nbsp;un espace</a></p>'));
     }
 
     public function testAnAddressHoldingASpaceIsBracketed(): void

@@ -266,7 +266,7 @@ class HtmlToMarkdownService
             $content = str_replace($marker, '', $content);
         }
 
-        $text = trim($content, ' ');
+        [$before, $text, $after] = $this->edges($content);
 
         if ('' === $text) {
             return $content;
@@ -276,7 +276,20 @@ class HtmlToMarkdownService
             $text = $marker.$text.$marker;
         }
 
-        return (str_starts_with($content, ' ') ? ' ' : '').$text.(str_ends_with($content, ' ') ? ' ' : '');
+        return $before.$text.$after;
+    }
+
+    /**
+     * The spaces opening and closing an inline content — a no-break space
+     * among them —, apart from its words.
+     *
+     * @return array{string, string, string}
+     */
+    private function edges(string $content): array
+    {
+        preg_match('/^([ \x{A0}]*)(.*?)([ \x{A0}]*)$/su', $content, $match);
+
+        return [$match[1], $match[2], $match[3]];
     }
 
     /**
@@ -310,10 +323,10 @@ class HtmlToMarkdownService
     /** Its spaces outside the brackets, as the words around it hold them. */
     private function link(Element $element): string
     {
-        $content = $this->inlineChildren($element);
-        $link = $this->linkOf($element, trim($content, ' '));
+        [$before, $text, $after] = $this->edges($this->inlineChildren($element));
+        $link = $this->linkOf($element, $text);
 
-        return (str_starts_with($content, ' ') ? ' ' : '').$link.(str_ends_with($content, ' ') && '' !== trim($content, ' ') ? ' ' : '');
+        return '' === $link ? $before : $before.$link.$after;
     }
 
     private function linkOf(
