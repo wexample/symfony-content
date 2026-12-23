@@ -1,6 +1,6 @@
 # symfony_content
 
-Version: 5.0.0
+Version: 6.0.0
 
 What every written content shares, whatever it is: when it is published — a draft, scheduled, out —, and how its code blocks and diagrams are drawn
 
