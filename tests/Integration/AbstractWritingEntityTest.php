@@ -2,13 +2,16 @@
 
 namespace Wexample\SymfonyContent\Tests\Integration;
 
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Wexample\SymfonyContent\Tests\Fixtures\App\Entity\Note;
 
-/** A note written on 3 April 2026, changed two days later. */
+/**
+ * Written on 3 April 2026, changed later.
+ */
 class AbstractWritingEntityTest extends KernelTestCase
 {
     use ClockSensitiveTrait;
@@ -24,30 +27,46 @@ class AbstractWritingEntityTest extends KernelTestCase
         (new SchemaTool($this->entityManager))->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
     }
 
-    public function testItsColumnsAreItsChildsTable(): void
+    public function testDatedWhenWrittenNotYetChanged(): void
     {
-        $columns = $this->entityManager->getClassMetadata(Note::class)->getColumnNames();
+        $note = $this->saved();
 
-        foreach (['title', 'body', 'date_created', 'date_modified'] as $column) {
-            $this->assertContains($column, $columns);
-        }
+        $this->assertEquals(new DateTimeImmutable('2026-04-03 10:00:00'), $note->getDateCreated());
+        $this->assertNull($note->getDateModified());
     }
 
-    public function testWrittenWhenMadeChangedWhenSavedWithAChange(): void
+    public function testASaveWithAChangeDatesIt(): void
     {
-        $note = new Note();
-        $note->setTitle('Idea')->setBody('**Why** not.');
+        $note = $this->saved();
+        self::mockTime('2026-05-01 09:00:00');
+
+        $note->setTitle('Changed');
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $reloaded = $this->entityManager->find(Note::class, $note->getId());
+        $this->assertEquals(new DateTimeImmutable('2026-05-01 09:00:00'), $reloaded->getDateModified());
+        $this->assertEquals(new DateTimeImmutable('2026-04-03 10:00:00'), $reloaded->getDateCreated());
+    }
+
+    public function testADateSetWithTheChangeIsKept(): void
+    {
+        $note = $this->saved();
+        self::mockTime('2026-05-01 09:00:00');
+
+        $note->setTitle('Imported again')->setDateModified(new DateTimeImmutable('2025-06-01 08:00:00'));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $this->assertEquals(new DateTimeImmutable('2025-06-01 08:00:00'), $this->entityManager->find(Note::class, $note->getId())->getDateModified());
+    }
+
+    private function saved(): Note
+    {
+        $note = (new Note())->setTitle('Written');
         $this->entityManager->persist($note);
         $this->entityManager->flush();
 
-        $this->assertSame('2026-04-03 10:00:00', $note->getDateCreated()->format('Y-m-d H:i:s'));
-        $this->assertNull($note->getDateModified());
-
-        self::mockTime('2026-04-05 08:00:00');
-        $note->setBody('**Why** not, after all.');
-        $this->entityManager->flush();
-
-        $this->assertSame('2026-04-05 08:00:00', $note->getDateModified()?->format('Y-m-d H:i:s'));
-        $this->assertSame('2026-04-03 10:00:00', $note->getDateCreated()->format('Y-m-d H:i:s'));
+        return $note;
     }
 }

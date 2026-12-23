@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Clock\Clock;
 use Wexample\SymfonyHelpers\Entity\AbstractEntity;
 use Wexample\SymfonyHelpers\Entity\Traits\HasBodyTrait;
+use Wexample\SymfonyHelpers\Entity\Traits\HasDateModifiedTrait;
 use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
 
 /**
@@ -20,20 +21,19 @@ use Wexample\SymfonyHelpers\Entity\Traits\HasTitleTrait;
  * have them (PublishableEntityTrait, SluggedEntityTrait).
  *
  * Its dates are its own: written when it is made, changed each time it is
- * saved with a change — Symfony's clock, which a test moves.
+ * saved with a change (HasDateModifiedTrait) — Symfony's clock, which a test
+ * moves.
  */
 #[ORM\MappedSuperclass]
 #[ORM\HasLifecycleCallbacks]
 abstract class AbstractWritingEntity extends AbstractEntity
 {
     use HasBodyTrait;
+    use HasDateModifiedTrait;
     use HasTitleTrait;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     protected DateTimeImmutable $dateCreated;
-
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
-    protected ?DateTimeImmutable $dateModified = null;
 
     public function __construct()
     {
@@ -44,16 +44,5 @@ abstract class AbstractWritingEntity extends AbstractEntity
     public function getDateCreated(): DateTimeImmutable
     {
         return $this->dateCreated;
-    }
-
-    public function getDateModified(): ?DateTimeImmutable
-    {
-        return $this->dateModified;
-    }
-
-    #[ORM\PreUpdate]
-    public function markModified(): void
-    {
-        $this->dateModified = DateTimeImmutable::createFromInterface(Clock::get()->now());
     }
 }
