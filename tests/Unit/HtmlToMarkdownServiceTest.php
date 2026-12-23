@@ -57,6 +57,11 @@ class HtmlToMarkdownServiceTest extends TestCase
         );
     }
 
+    public function testTheSpacesOfALinkStayOutsideIt(): void
+    {
+        $this->assertSame('par [un espace](https://example.com) avec', $this->convert('<p>par<a href="https://example.com"> un espace </a>avec</p>'));
+    }
+
     public function testAnAddressHoldingASpaceIsBracketed(): void
     {
         $this->assertSame('[Fichier](<https://example.com/a file.pdf>)', $this->convert('<p><a href="https://example.com/a file.pdf">Fichier</a></p>'));
@@ -97,8 +102,8 @@ class HtmlToMarkdownServiceTest extends TestCase
     public function testWhatMarkdownWouldReadAsMarkupStaysText(): void
     {
         $this->assertSame(
-            "Un \\*astérisque\\*, \\_souligné\\_, snake_case, \\<balise> et 2 < 3\n\n\\# pas un titre\n\n2024\\. Une année",
-            $this->convert('<p>Un *astérisque*, _souligné_, snake_case, &lt;balise&gt; et 2 &lt; 3</p><p># pas un titre</p><p>2024. Une année</p>')
+            "Un \\*astérisque\\*, \\_souligné\\_, snake_case, \\<balise> et 2 < 3, \\&nbsp; R&D\n\n\\# pas un titre\n\n2024\\. Une année",
+            $this->convert('<p>Un *astérisque*, _souligné_, snake_case, &lt;balise&gt; et 2 &lt; 3, &amp;nbsp; R&amp;D</p><p># pas un titre</p><p>2024. Une année</p>')
         );
     }
 

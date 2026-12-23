@@ -281,13 +281,14 @@ class HtmlToMarkdownService
 
     /**
      * The characters markdown would read as markup, as text: `*`, `` ` ``,
-     * `~`, `\`, a `_` at the edge of a word, a `<` opening a tag.
+     * `~`, `\`, a `_` at the edge of a word, a `<` opening a tag, a `&`
+     * opening an entity.
      */
     private function escape(string $text): string
     {
         return (string) preg_replace(
-            ['/([\\\\`*~])/', '/(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/u', '/<(?=[a-zA-Z\/!?])/'],
-            ['\\\\$1', '\\\\_', '\\\\<'],
+            ['/([\\\\`*~])/', '/(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/u', '/<(?=[a-zA-Z\/!?])/', '/&(?=#?\w+;)/'],
+            ['\\\\$1', '\\\\_', '\\\\<', '\\\\&'],
             $text
         );
     }
@@ -306,9 +307,19 @@ class HtmlToMarkdownService
         return $fence.$padding.$code.$padding.$fence;
     }
 
+    /** Its spaces outside the brackets, as the words around it hold them. */
     private function link(Element $element): string
     {
-        $text = trim($this->inlineChildren($element), ' ');
+        $content = $this->inlineChildren($element);
+        $link = $this->linkOf($element, trim($content, ' '));
+
+        return (str_starts_with($content, ' ') ? ' ' : '').$link.(str_ends_with($content, ' ') && '' !== trim($content, ' ') ? ' ' : '');
+    }
+
+    private function linkOf(
+        Element $element,
+        string $text
+    ): string {
         $href = trim((string) $element->getAttribute('href'));
 
         if ('' === $href || str_starts_with(strtolower($href), 'javascript:') || str_starts_with($href, '#')) {
