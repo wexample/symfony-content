@@ -110,7 +110,7 @@ class HtmlToMarkdownServiceTest extends TestCase
 
     public function testTheRulesOfTheCallerApplyFirst(): void
     {
-        $rule = new class implements HtmlToMarkdownRuleInterface {
+        $rule = new class () implements HtmlToMarkdownRuleInterface {
             public function apply(HTMLDocument $document): void
             {
                 HtmlNodeHelper::remove($document->querySelectorAll('.cta'));
